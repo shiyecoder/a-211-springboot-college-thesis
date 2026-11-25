@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.thesis.mapper.TopicMapper">
+
+    <resultMap id="TopicResult" type="com.thesis.entity.Topic">
+        <id property="id" column="id"/>
+        <result property="title" column="title"/>
+        <result property="topicTypeId" column="topic_type_id"/>
+        <result property="teacherId" column="teacher_id"/>
+        <result property="description" column="description"/>
+        <result property="requirements" column="requirements"/>
+        <result property="maxStudents" column="max_students"/>
+        <result property="currentStudents" column="current_students"/>
+        <result property="status" column="status"/>
+        <result property="auditOpinion" column="audit_opinion"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="typeName" column="type_name"/>
+        <result property="teacherName" column="teacher_name"/>
+        <result property="teacherDirection" column="teacher_direction"/>
+    </resultMap>
+
+    <!-- 查询课题列表 -->
+    <select id="findList" resultMap="TopicResult">
+        SELECT t.*, tt.type_name, u.real_name AS teacher_name, u.direction AS teacher_direction
+        FROM topic t
+        LEFT JOIN topic_type tt ON t.topic_type_id = tt.id
+        LEFT JOIN user u ON t.teacher_id = u.id
+        <where>
+            <if test="title != null and title != ''">
+                AND t.title LIKE CONCAT('%', #{title}, '%')
+            </if>
+            <if test="topicTypeId != null">
+                AND t.topic_type_id = #{topicTypeId}
+            </if>
+            <if test="teacherId != null">
+                AND t.teacher_id = #{teacherId}
+            </if>
+            <if test="status != null">
+                AND t.status = #{status}
+            </if>
+        </where>
+        ORDER BY t.create_time DESC
+    </select>
+
+    <!-- 查询可选课题（已通过且有名额） -->
+    <select id="findAvailable" resultMap="TopicResult">
+        SELECT t.*, tt.type_name, u.real_name AS teacher_name, u.direction AS teacher_direction
+        FROM topic t
+        LEFT JOIN topic_type tt ON t.topic_type_id = tt.id
+        LEFT JOIN user u ON t.teacher_id = u.id
+        WHERE t.status = 1 AND t.current_students &lt; t.max_students
+        <if test="title != null and title != ''">
+            AND t.title LIKE CONCAT('%', #{title}, '%')
+        </if>
+        <if test="topicTypeId != null">
+            AND t.topic_type_id = #{topicTypeId}
+        </if>
+        <if test="teacherName != null and teacherName != ''">
+            AND u.real_name LIKE CONCAT('%', #{teacherName}, '%')
+        </if>
+        ORDER BY t.create_time DESC
+    </select>
+
+    <select id="findById" resultMap="TopicResult">
+        SELECT t.*, tt.type_name, u.real_name AS teacher_name, u.direction AS teacher_direction
+        FROM topic t
+        LEFT JOIN topic_type tt ON t.topic_type_id = tt.id
+        LEFT JOIN user u ON t.teacher_id = u.id
+        WHERE t.id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO topic (title, topic_type_id, teacher_id, description, requirements, max_students, current_students, status, create_time, update_time)
+        VALUES (#{title}, #{topicTypeId}, #{teacherId}, #{description}, #{requirements}, #{maxStudents}, 0, #{status}, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE topic
+        <set>
+            <if test="title != null">title = #{title},</if>
+            <if test="topicTypeId != null">topic_type_id = #{topicTypeId},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="requirements != null">requirements = #{requirements},</if>
+            <if test="maxStudents != null">max_students = #{maxStudents},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="auditOpinion != null">audit_opinion = #{auditOpinion},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM topic WHERE id = #{id}
+    </delete>
+
+    <update id="incrementCurrentStudents">
+        UPDATE topic SET current_students = current_students + 1, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <update id="decrementCurrentStudents">
+        UPDATE topic SET current_students = GREATEST(current_students - 1, 0), update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 统计各类型课题数量 -->
+    <select id="countByType" resultType="java.util.Map">
+        SELECT tt.type_name AS name, COUNT(t.id) AS value
+        FROM topic t
+        LEFT JOIN topic_type tt ON t.topic_type_id = tt.id
+        WHERE t.status = 1
+        GROUP BY t.topic_type_id, tt.type_name
+    </select>
+
+    <!-- 统计各学院选题情况 -->
+    <select id="countByCollege" resultType="java.util.Map">
+        SELECT c.college_name AS name, COUNT(ta.id) AS value
+        FROM topic_application ta
+        LEFT JOIN user u ON ta.student_id = u.id
+        LEFT JOIN college c ON u.college_id = c.id
+        WHERE ta.status = 1
+        GROUP BY u.college_id, c.college_name
+    </select>
+
+</mapper>

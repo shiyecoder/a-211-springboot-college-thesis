@@ -1,0 +1,126 @@
+/* 全局样式 */
+:root {
+  --el-color-primary: #1a3c6e;
+  --el-color-primary-light-3: #3a6cb0;
+  --el-color-primary-light-5: #5a8cc8;
+  --el-color-primary-light-7: #8ab0de;
+  --el-color-primary-light-8: #b0cce8;
+  --el-color-primary-light-9: #dce8f4;
+  --el-color-primary-dark-2: #122c52;
+}
+
+/* 全局盒模型 */
+* {
+  box-sizing: border-box;
+}
+
+/* 表格样式 - 不设置固定列宽 */
+.el-table th,
+.el-table td {
+  word-break: break-all;
+}
+
+.el-table .el-table__header th {
+  background-color: #f5f7fa;
+  color: #333;
+  font-weight: 600;
+}
+
+/* NProgress 条颜色 */
+#nprogress .bar {
+  background: #1a3c6e !important;
+}
+
+#nprogress .peg {
+  box-shadow: 0 0 10px #1a3c6e, 0 0 5px #1a3c6e !important;
+}
+
+#nprogress .spinner-icon {
+  border-top-color: #1a3c6e !important;
+  border-left-color: #1a3c6e !important;
+}
+
+/* 滚动条美化 */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c0c4cc;
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #909399;
+}
+
+/* 页面容器通用样式 */
+.page-container {
+  padding: 20px;
+  background: #fff;
+  border-radius: 4px;
+  min-height: calc(100vh - 130px);
+}
+
+/* 搜索栏样式 */
+.search-bar {
+  margin-bottom: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.search-card .el-form--inline .el-form-item__content {
+  min-width: 180px;
+}
+
+.search-card .el-form--inline .el-select {
+  width: 100%;
+  min-width: 180px;
+}
+
+.search-card .el-form--inline .el-select .el-input {
+  min-width: 180px;
+}
+
+/* 分页样式 */
+.pagination-wrapper {
+  margin-top: 16px;
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* Element Plus 按钮主题覆盖 */
+.el-button--primary {
+  --el-button-bg-color: #1a3c6e;
+  --el-button-border-color: #1a3c6e;
+  --el-button-hover-bg-color: #3a6cb0;
+  --el-button-hover-border-color: #3a6cb0;
+  --el-button-active-bg-color: #122c52;
+  --el-button-active-border-color: #122c52;
+}
+
+/* 链接主题覆盖 */
+.el-link--primary {
+  --el-link-text-color: #1a3c6e;
+  --el-link-hover-text-color: #3a6cb0;
+}
+
+/* 菜单主题覆盖 */
+.el-menu--dark {
+  background-color: #1a3c6e;
+}
+
+/* 标签主题覆盖 */
+.el-tag--primary {
+  --el-tag-bg-color: #dce8f4;
+  --el-tag-border-color: #b0cce8;
+  --el-tag-text-color: #1a3c6e;
+}

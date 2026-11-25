@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.thesis.mapper.DefenseRecordMapper">
+
+    <resultMap id="RecordResult" type="com.thesis.entity.DefenseRecord">
+        <id property="id" column="id"/>
+        <result property="defenseGroupId" column="defense_group_id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="score" column="score"/>
+        <result property="comment" column="comment"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="studentName" column="student_name"/>
+        <result property="studentNo" column="student_no"/>
+        <result property="groupName" column="group_name"/>
+        <result property="defenseDate" column="defense_date"/>
+        <result property="defenseLocation" column="defense_location"/>
+    </resultMap>
+
+    <select id="findList" resultMap="RecordResult">
+        SELECT dr.*, u.real_name AS student_name, u.student_no,
+               dg.group_name, dg.defense_date, dg.defense_location
+        FROM defense_record dr
+        LEFT JOIN user u ON dr.student_id = u.id
+        LEFT JOIN defense_group dg ON dr.defense_group_id = dg.id
+        <where>
+            <if test="studentId != null">AND dr.student_id = #{studentId}</if>
+            <if test="defenseGroupId != null">AND dr.defense_group_id = #{defenseGroupId}</if>
+            <if test="status != null">AND dr.status = #{status}</if>
+            <if test="studentName != null and studentName != ''">AND u.real_name LIKE CONCAT('%', #{studentName}, '%')</if>
+        </where>
+        ORDER BY dr.create_time DESC
+    </select>
+
+    <select id="findById" resultMap="RecordResult">
+        SELECT dr.*, u.real_name AS student_name, u.student_no,
+               dg.group_name, dg.defense_date, dg.defense_location
+        FROM defense_record dr
+        LEFT JOIN user u ON dr.student_id = u.id
+        LEFT JOIN defense_group dg ON dr.defense_group_id = dg.id
+        WHERE dr.id = #{id}
+    </select>
+
+    <select id="findByStudentId" resultMap="RecordResult">
+        SELECT dr.*, u.real_name AS student_name, u.student_no,
+               dg.group_name, dg.defense_date, dg.defense_location
+        FROM defense_record dr
+        LEFT JOIN user u ON dr.student_id = u.id
+        LEFT JOIN defense_group dg ON dr.defense_group_id = dg.id
+        WHERE dr.student_id = #{studentId} LIMIT 1
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO defense_record (defense_group_id, student_id, score, comment, status, create_time)
+        VALUES (#{defenseGroupId}, #{studentId}, #{score}, #{comment}, #{status}, NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE defense_record
+        <set>
+            <if test="defenseGroupId != null">defense_group_id = #{defenseGroupId},</if>
+            <if test="score != null">score = #{score},</if>
+            <if test="comment != null">comment = #{comment},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM defense_record WHERE id = #{id}
+    </delete>
+
+    <!-- 统计成绩分布 -->
+    <select id="countByScoreRange" resultType="java.util.Map">
+        SELECT
+            CASE
+                WHEN score >= 90 THEN '优秀(90-100)'
+                WHEN score >= 80 THEN '良好(80-89)'
+                WHEN score >= 70 THEN '中等(70-79)'
+                WHEN score >= 60 THEN '及格(60-69)'
+                ELSE '不及格(0-59)'
+            END AS name,
+            COUNT(*) AS value
+        FROM defense_record WHERE status = 1 AND score IS NOT NULL
+        GROUP BY
+            CASE
+                WHEN score >= 90 THEN '优秀(90-100)'
+                WHEN score >= 80 THEN '良好(80-89)'
+                WHEN score >= 70 THEN '中等(70-79)'
+                WHEN score >= 60 THEN '及格(60-69)'
+                ELSE '不及格(0-59)'
+            END
+        ORDER BY name
+    </select>
+
+</mapper>

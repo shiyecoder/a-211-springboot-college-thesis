@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.thesis.mapper.PlagiarismCheckMapper">
+
+    <resultMap id="CheckResult" type="com.thesis.entity.PlagiarismCheck">
+        <id property="id" column="id"/>
+        <result property="documentId" column="document_id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="status" column="status"/>
+        <result property="similarityRate" column="similarity_rate"/>
+        <result property="reportPath" column="report_path"/>
+        <result property="suggestion" column="suggestion"/>
+        <result property="checkTime" column="check_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="studentName" column="student_name"/>
+        <result property="studentNo" column="student_no"/>
+        <result property="fileName" column="file_name"/>
+    </resultMap>
+
+    <select id="findList" resultMap="CheckResult">
+        SELECT pc.*, u.real_name AS student_name, u.student_no, d.file_name
+        FROM plagiarism_check pc
+        LEFT JOIN user u ON pc.student_id = u.id
+        LEFT JOIN document d ON pc.document_id = d.id
+        <where>
+            <if test="studentId != null">AND pc.student_id = #{studentId}</if>
+            <if test="status != null">AND pc.status = #{status}</if>
+            <if test="studentName != null and studentName != ''">AND u.real_name LIKE CONCAT('%', #{studentName}, '%')</if>
+        </where>
+        ORDER BY pc.create_time DESC
+    </select>
+
+    <select id="findById" resultMap="CheckResult">
+        SELECT pc.*, u.real_name AS student_name, u.student_no, d.file_name
+        FROM plagiarism_check pc
+        LEFT JOIN user u ON pc.student_id = u.id
+        LEFT JOIN document d ON pc.document_id = d.id
+        WHERE pc.id = #{id}
+    </select>
+
+    <select id="findByDocumentId" resultMap="CheckResult">
+        SELECT pc.*, u.real_name AS student_name, u.student_no, d.file_name
+        FROM plagiarism_check pc
+        LEFT JOIN user u ON pc.student_id = u.id
+        LEFT JOIN document d ON pc.document_id = d.id
+        WHERE pc.document_id = #{documentId}
+        ORDER BY pc.create_time DESC
+        LIMIT 1
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO plagiarism_check (document_id, student_id, status, similarity_rate, report_path, suggestion, check_time, create_time)
+        VALUES (#{documentId}, #{studentId}, #{status}, #{similarityRate}, #{reportPath}, #{suggestion}, #{checkTime}, NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE plagiarism_check
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="similarityRate != null">similarity_rate = #{similarityRate},</if>
+            <if test="reportPath != null">report_path = #{reportPath},</if>
+            <if test="suggestion != null">suggestion = #{suggestion},</if>
+            <if test="checkTime != null">check_time = #{checkTime},</if>
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM plagiarism_check WHERE id = #{id}
+    </delete>
+
+    <!-- 统计查重结果分布 -->
+    <select id="countByStatus" resultType="java.util.Map">
+        SELECT
+            CASE status WHEN 0 THEN '待检测' WHEN 1 THEN '检测中' WHEN 2 THEN '已完成' END AS name,
+            COUNT(*) AS value
+        FROM plagiarism_check GROUP BY status
+    </select>
+
+</mapper>

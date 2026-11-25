@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.thesis.mapper.CollegeMapper">
+
+    <select id="findAll" resultType="com.thesis.entity.College">
+        SELECT * FROM college ORDER BY id
+    </select>
+
+    <select id="findById" resultType="com.thesis.entity.College">
+        SELECT * FROM college WHERE id = #{id}
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO college (college_name, create_time) VALUES (#{collegeName}, NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE college SET college_name = #{collegeName} WHERE id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        DELETE FROM college WHERE id = #{id}
+    </delete>
+
+</mapper>

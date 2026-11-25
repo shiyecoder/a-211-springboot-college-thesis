@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.thesis.mapper.TopicApplicationMapper">
+
+    <resultMap id="AppResult" type="com.thesis.entity.TopicApplication">
+        <id property="id" column="id"/>
+        <result property="topicId" column="topic_id"/>
+        <result property="studentId" column="student_id"/>
+        <result property="status" column="status"/>
+        <result property="rejectReason" column="reject_reason"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="topicTitle" column="topic_title"/>
+        <result property="studentName" column="student_name"/>
+        <result property="studentNo" column="student_no"/>
+        <result property="teacherName" column="teacher_name"/>
+        <result property="teacherTitle" column="teacher_title"/>
+        <result property="teacherDirection" column="teacher_direction"/>
+        <result property="teacherPhone" column="teacher_phone"/>
+        <result property="teacherEmail" column="teacher_email"/>
+        <result property="typeName" column="type_name"/>
+    </resultMap>
+
+    <select id="findList" resultMap="AppResult">
+        SELECT ta.*, t.title AS topic_title, u.real_name AS student_name, u.student_no,
+               tu.real_name AS teacher_name, tu.title AS teacher_title, tu.direction AS teacher_direction,
+               tu.phone AS teacher_phone, tu.email AS teacher_email, tt.type_name
+        FROM topic_application ta
+        LEFT JOIN topic t ON ta.topic_id = t.id
+        LEFT JOIN user u ON ta.student_id = u.id
+        LEFT JOIN user tu ON t.teacher_id = tu.id
+        LEFT JOIN topic_type tt ON t.topic_type_id = tt.id
+        <where>
+            <if test="studentId != null">AND ta.student_id = #{studentId}</if>
+            <if test="teacherId != null">AND t.teacher_id = #{teacherId}</if>
+            <if test="status != null">AND ta.status = #{status}</if>
+            <if test="studentName != null and studentName != ''">AND u.real_name LIKE CONCAT('%', #{studentName}, '%')</if>
+        </where>
+        ORDER BY ta.create_time DESC
+    </select>
+
+    <select id="findById" resultMap="AppResult">
+        SELECT ta.*, t.title AS topic_title, u.real_name AS student_name, u.student_no,
+               tu.real_name AS teacher_name, tu.title AS teacher_title, tu.direction AS teacher_direction,
+               tu.phone AS teacher_phone, tu.email AS teacher_email, tt.type_name
+        FROM topic_application ta
+        LEFT JOIN topic t ON ta.topic_id = t.id
+        LEFT JOIN user u ON ta.student_id = u.id
+        LEFT JOIN user tu ON t.teacher_id = tu.id
+        LEFT JOIN topic_type tt ON t.topic_type_id = tt.id
+        WHERE ta.id = #{id}
+    </select>
+
+    <select id="findByStudentAndTopic" resultMap="AppResult">
+        SELECT * FROM topic_application WHERE student_id = #{studentId} AND topic_id = #{topicId}
+    </select>
+
+    <select id="findApprovedByStudent" resultMap="AppResult">
+        SELECT ta.*, t.title AS topic_title
+        FROM topic_application ta LEFT JOIN topic t ON ta.topic_id = t.id
+        WHERE ta.student_id = #{studentId} AND ta.status = 1 LIMIT 1
+    </select>
+
+    <select id="findActiveByStudent" resultMap="AppResult">
+        SELECT ta.*, t.title AS topic_title
+        FROM topic_application ta LEFT JOIN topic t ON ta.topic_id = t.id
+        WHERE ta.student_id = #{studentId} AND ta.status IN (0, 1)
+        ORDER BY ta.create_time DESC
+        LIMIT 1
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO topic_application (topic_id, student_id, status, create_time, update_time)
+        VALUES (#{topicId}, #{studentId}, 0, NOW(), NOW())
+    </insert>
+
+    <update id="update">
+        UPDATE topic_application
+        <set>
+            <if test="status != null">status = #{status},</if>
+            <if test="rejectReason != null">reject_reason = #{rejectReason},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="countByTeacherTop10" resultType="java.util.Map">
+        SELECT u.real_name AS name, COUNT(*) AS value
+        FROM topic_application ta
+        LEFT JOIN topic t ON ta.topic_id = t.id
+        LEFT JOIN user u ON t.teacher_id = u.id
+        WHERE ta.status = 1
+        GROUP BY t.teacher_id, u.real_name
+        ORDER BY value DESC
+        LIMIT 10
+    </select>
+
+    <delete id="deleteById">
+        DELETE FROM topic_application WHERE id = #{id}
+    </delete>
+
+</mapper>

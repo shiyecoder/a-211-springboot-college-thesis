@@ -1,0 +1,144 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.thesis.mapper.UserMapper">
+
+    <!-- 用户结果映射 -->
+    <resultMap id="UserResult" type="com.thesis.entity.User">
+        <id property="id" column="id"/>
+        <result property="username" column="username"/>
+        <result property="password" column="password"/>
+        <result property="realName" column="real_name"/>
+        <result property="avatar" column="avatar"/>
+        <result property="phone" column="phone"/>
+        <result property="email" column="email"/>
+        <result property="roleId" column="role_id"/>
+        <result property="collegeId" column="college_id"/>
+        <result property="majorId" column="major_id"/>
+        <result property="className" column="class_name"/>
+        <result property="studentNo" column="student_no"/>
+        <result property="teacherNo" column="teacher_no"/>
+        <result property="title" column="title"/>
+        <result property="direction" column="direction"/>
+        <result property="status" column="status"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="roleName" column="role_name"/>
+        <result property="collegeName" column="college_name"/>
+        <result property="majorName" column="major_name"/>
+    </resultMap>
+
+    <!-- 根据用户名查询 -->
+    <select id="findByUsername" resultMap="UserResult">
+        SELECT u.*, r.role_name, c.college_name, m.major_name
+        FROM user u
+        LEFT JOIN role r ON u.role_id = r.id
+        LEFT JOIN college c ON u.college_id = c.id
+        LEFT JOIN major m ON u.major_id = m.id
+        WHERE u.username = #{username}
+    </select>
+
+    <!-- 根据ID查询 -->
+    <select id="findById" resultMap="UserResult">
+        SELECT u.*, r.role_name, c.college_name, m.major_name
+        FROM user u
+        LEFT JOIN role r ON u.role_id = r.id
+        LEFT JOIN college c ON u.college_id = c.id
+        LEFT JOIN major m ON u.major_id = m.id
+        WHERE u.id = #{id}
+    </select>
+
+    <!-- 查询用户列表 -->
+    <select id="findList" resultMap="UserResult">
+        SELECT u.*, r.role_name, c.college_name, m.major_name
+        FROM user u
+        LEFT JOIN role r ON u.role_id = r.id
+        LEFT JOIN college c ON u.college_id = c.id
+        LEFT JOIN major m ON u.major_id = m.id
+        <where>
+            <if test="realName != null and realName != ''">
+                AND u.real_name LIKE CONCAT('%', #{realName}, '%')
+            </if>
+            <if test="studentNo != null and studentNo != ''">
+                AND u.student_no LIKE CONCAT('%', #{studentNo}, '%')
+            </if>
+            <if test="teacherNo != null and teacherNo != ''">
+                AND u.teacher_no LIKE CONCAT('%', #{teacherNo}, '%')
+            </if>
+            <if test="collegeId != null">
+                AND u.college_id = #{collegeId}
+            </if>
+            <if test="majorId != null">
+                AND u.major_id = #{majorId}
+            </if>
+            <if test="roleId != null">
+                AND u.role_id = #{roleId}
+            </if>
+        </where>
+        ORDER BY u.create_time DESC
+    </select>
+
+    <!-- 新增用户 -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO user (username, password, real_name, avatar, phone, email, role_id,
+                         college_id, major_id, class_name, student_no, teacher_no, title, direction, status, create_time, update_time)
+        VALUES (#{username}, #{password}, #{realName}, #{avatar}, #{phone}, #{email}, #{roleId},
+                #{collegeId}, #{majorId}, #{className}, #{studentNo}, #{teacherNo}, #{title}, #{direction}, #{status}, NOW(), NOW())
+    </insert>
+
+    <!-- 更新用户 -->
+    <update id="update">
+        UPDATE user
+        <set>
+            <if test="realName != null">real_name = #{realName},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="roleId != null">role_id = #{roleId},</if>
+            <if test="collegeId != null">college_id = #{collegeId},</if>
+            <if test="majorId != null">major_id = #{majorId},</if>
+            <if test="className != null">class_name = #{className},</if>
+            <if test="studentNo != null">student_no = #{studentNo},</if>
+            <if test="teacherNo != null">teacher_no = #{teacherNo},</if>
+            <if test="title != null">title = #{title},</if>
+            <if test="direction != null">direction = #{direction},</if>
+            <if test="status != null">status = #{status},</if>
+            update_time = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- 删除用户 -->
+    <delete id="deleteById">
+        DELETE FROM user WHERE id = #{id}
+    </delete>
+
+    <!-- 更新密码 -->
+    <update id="updatePassword">
+        UPDATE user SET password = #{password}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 更新头像 -->
+    <update id="updateAvatar">
+        UPDATE user SET avatar = #{avatar}, update_time = NOW() WHERE id = #{id}
+    </update>
+
+    <!-- 统计各学院学生数量 -->
+    <select id="countByCollege" resultType="java.util.Map">
+        SELECT c.college_name AS name, COUNT(u.id) AS value
+        FROM user u
+        LEFT JOIN college c ON u.college_id = c.id
+        WHERE u.role_id = 3
+        GROUP BY u.college_id, c.college_name
+    </select>
+
+    <!-- 查询教师列表 -->
+    <select id="findTeachers" resultMap="UserResult">
+        SELECT u.*, r.role_name, c.college_name, m.major_name
+        FROM user u
+        LEFT JOIN role r ON u.role_id = r.id
+        LEFT JOIN college c ON u.college_id = c.id
+        LEFT JOIN major m ON u.major_id = m.id
+        WHERE u.role_id = 2
+        ORDER BY u.real_name
+    </select>
+
+</mapper>
